@@ -29,6 +29,14 @@ def main():
         print(f"ERROR: SOURCES_DIR does not exist: {sources_dir}")
         sys.exit(1)
 
+    # Load transcripts for PNG files
+    transcripts_path = settings.data_dir / "image_transcripts.json"
+    transcripts = {}
+    if transcripts_path.exists():
+        import json
+        transcripts = json.loads(transcripts_path.read_text())
+        print(f"✓ Loaded {len(transcripts)} image transcripts\n")
+
     # Load tokenizer only (not the full model)
     print(f"Loading tokenizer: {settings.embed_model}...")
     tokenizer = AutoTokenizer.from_pretrained(settings.embed_model)
@@ -50,8 +58,8 @@ def main():
         suffix = path.suffix.lower()
 
         try:
-            # Load markdown
-            md, _ = load_markdown(path, {})
+            # Load markdown (with transcripts for PNG files)
+            md, _ = load_markdown(path, transcripts)
 
             # Extract metadata
             meta = extract_metadata(path, rel_path, md, {})

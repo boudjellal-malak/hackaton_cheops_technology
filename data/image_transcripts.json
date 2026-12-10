@@ -1,0 +1,67 @@
+{
+  "aero_balance_diagram.png": {
+    "sha256": "8a8aff1ab635240fd7d1e544a3186072c6c8072593acdd187c41d5eda0457939",
+    "kind": "table",
+    "markdown": "# Équilibre aérodynamique par configuration — Sirocco S25\n\n| Configuration | Aile AR | Appui 200 km/h | Équilibre AV |\n| :--- | :---: | :---: | :---: |\n| Haute charge | 14° | 650 kgf | 43 % |\n| Intermédiaire | 12° | 620 kgf | 44 % |\n| Faible trainée | 7° | 540 kgf | 46 % |\n\nRésultats de l'essai en soufflerie du 10/02/2026. La configuration intermédiaire correspond à la valeur de 620 kgf de la fiche technique."
+  },
+  "capteurs_pinout_connecteurs.png": {
+    "sha256": "e15329dd71e9725dbcaa60f3d57158e4a2cfcf197473d00957bcaefeac74b315",
+    "kind": "table",
+    "markdown": "# Brochage du connecteur C14 — capteurs moteur (Mistral)\n\n| Broche | Signal | Couleur fil | Capteur |\n| :---: | :---: | :---: | :---: |\n| 1 | +5 V | rouge | MAP |\n| 2 | Masse | noir | MAP |\n| 3 | Signal MAP | vert | MAP |\n| 4 | Signal IAT | jaune | Temp. air admission |\n| 5 | Masse capteurs | noir/blanc | IAT |\n| 6 | Sonde lambda B1 | bleu | Lambda banc 1 |\n\nVue côté faisceau. Le code E101 (MAP hors plage) se contrôle d'abord sur les broches 1 à 3. Connecteur C14 : 6 voies, étanche."
+  },
+  "circuit_refroidissement_schema.png": {
+    "sha256": "e853931db1d26adb66e73be3443822ef0a4a05084bd913486a54f75401d11e70",
+    "kind": "diagram",
+    "markdown": "# Circuit de refroidissement — Mistral M26 (schéma)\n\n**Éléments étiquetés :**\n*   Vase d'expansion 1,4 bar\n*   Radiateur latéral gauche\n*   Pompe à eau\n*   Moteur V8T 85–98 °C nominal\n*   Radiateur latéral droit\n\n**Liaisons :**\n*   Pompe à eau → Moteur V8T\n*   Moteur V8T → Vase d'expansion (dégazage)\n*   Moteur V8T → Radiateur latéral gauche (eau chaude)\n*   Moteur V8T → Radiateur latéral droit (eau chaude)\n\nFig. 8 — Circuit de refroidissement de la Mistral M26 : capacité 24 L, mélange 70 % eau / 30 % glycol, pression du bouchon 1,4 bar."
+  },
+  "courbe_appui_vitesse.png": {
+    "sha256": "aff50842ef803438e5696cc30636bb33ffcd954d8ab3c7ed3d3ae1658605fd22",
+    "kind": "graph",
+    "markdown": "# Appui aérodynamique en fonction de la vitesse — Mistral cran 4\n\n**Axe X :** Vitesse (km/h)\n**Axe Y :** Appui (kgf)\n\n**Séries :**\n* Appui (kgf)\n\n**Valeurs :**\n* (100, 95) (≈ lu sur le graphique)\n* (150, 200) (≈ lu sur le graphique)\n* (200, 360) (≈ lu sur le graphique)\n* (250, 560) (≈ lu sur le graphique)\n* (300, 810) (≈ lu sur le graphique)\n\nFig. 7 — Courbe d'appui de la Mistral M26 en configuration cran 4. À 200 km/h, l'appui est de 360 kgf. L'appui varie avec le carré de la vitesse."
+  },
+  "diagramme_circuit_freinage.png": {
+    "sha256": "a961a0a3529e96eb0ee2a83e6ed4d97405b10ed38ea2ad2587e701ec353f6225",
+    "kind": "diagram",
+    "markdown": "# Circuit de freinage — Mistral M26 (schéma)\n\n**Éléments étiquetés :**\n*   Pédale + maître-cylindre AV\n*   Répartiteur (brake bias)\n*   Étrier AV gauche 6 pistons\n*   Étrier AV droit 6 pistons\n*   Étrier AR gauche 4 pistons\n*   Étrier AR droit 4 pistons\n\n**Liaisons :**\n*   Pédale + maître-cylindre AV → Répartiteur (brake bias) : 58 % AV\n*   Répartiteur (brake bias) → Étrier AV gauche 6 pistons\n*   Répartiteur (brake bias) → Étrier AV droit 6 pistons\n*   Répartiteur (brake bias) → Étrier AR gauche 4 pistons : 42 % AR\n*   Répartiteur (brake bias) → Étrier AR droit 4 pistons\n\n**Légende :**\nFig. 3 — Schéma simplifié du circuit de freinage de la Mistral M26. Répartition par défaut 58 % avant / 42 % arrière. Liquide DOT 5.1."
+  },
+  "geometrie_diagramme_cotes.png": {
+    "sha256": "64e24aae520c37c5c3ba9f8a288a61f16b71043c9e0aadea301c60f617d3ac83",
+    "kind": "diagram",
+    "markdown": "# Géométrie de suspension — cotes de référence (vue de face, avant)\n\n**Éléments étiquetés :**\n* Amortisseur 45 N·m\n* Triangle supérieur rotule 55 N·m\n* Châssis (cellule)\n* Triangle inférieur vis 95 N·m\n* Roue + pneu carrossage -3,8°\n\n**Liaisons :**\n* Du bloc \"Châssis (cellule)\" vers le bloc \"Amortisseur 45 N·m\" (flèche vers le haut)\n* Du bloc \"Châssis (cellule)\" vers le bloc \"Triangle supérieur rotule 55 N·m\" (flèche vers le haut-gauche)\n* Du bloc \"Châssis (cellule)\" vers le bloc \"Triangle inférieur vis 95 N·m\" (flèche vers le bas-gauche)\n* Du bloc \"Châssis (cellule)\" vers le bloc \"Roue + pneu carrossage -3,8°\" (flèche vers la droite, étiquetée \"pincement 1,0 mm\")\n\n**Légende :**\nFig. 2 — Vue de face du train avant (Mistral M26). Valeurs de la géométrie de base rév. D : carrossage -3,8°, chasse 7,2°, hauteur de caisse 72 mm."
+  },
+  "pit_stop_choreo.png": {
+    "sha256": "d26689d4c7e23d1b0639e8f51fc5c7a49cb0f5e8e2379e662918e4b5d1db7774",
+    "kind": "diagram",
+    "markdown": "# Chorégraphie de l'arrêt au stand — Mistral M26 (vue de dessus)\n\n**Éléments étiquetés :**\n*   Ravitailleur\n*   Méca AVG\n*   Méca AVD\n*   Méca ARG\n*   Méca ARD\n*   Mistral M26 sur repère\n\n**Liaisons :**\n*   Ravitailleur -> Mistral M26 sur repère (12 L/s)\n*   Méca AVG -> Mistral M26 sur repère (140 N·m)\n*   Méca AVD -> Mistral M26 sur repère (140 N·m)\n*   Méca ARG -> Mistral M26 sur repère (140 N·m)\n*   Méca ARD -> Mistral M26 sur repère (140 N·m)\n\nFig. 9 — Positions des mécaniciens lors d'un arrêt. Temps cible 38 s (4 roues + 40 L). Couple de serrage des écrous : 140 N·m."
+  },
+  "pneu_temp_profile.png": {
+    "sha256": "d35e6874752f7410b48aba94e873fa1a7045bc8dff1a2cedd7abd748edd766a8",
+    "kind": "graph",
+    "markdown": "# Profil de température de la bande de roulement — Mistral AV gauche, après 8 tours\n\n**Axe X :** Zone (1 = intérieur, 2 = centre, 3 = extérieur)\n**Axe Y :** Température (°C)\n\n**Séries :**\n*   Température (°C)\n\n**Valeurs :**\n*   Zone 1 : 104 (≈ lu sur le graphique)\n*   Zone 2 : 96 (≈ lu sur le graphique)\n*   Zone 3 : 88 (≈ lu sur le graphique)\n\nFig. 4 — L'intérieur est plus chaud de 16 °C que l'extérieur : le carrossage est trop important. Écart cible intérieur/extérieur : 8 °C maximum. Réduire le carrossage de 0,2°"
+  },
+  "schema_evacuation_stand.png": {
+    "sha256": "eeb7bfb7a805dafcf331bbaffb63bd3d45e792d31f124883bbb5aa4732bde538",
+    "kind": "diagram",
+    "markdown": "# Plan du stand — zones et issues\n\n**Éléments étiquetés :**\n*   Ravitaillement + 2 extincteurs poudre\n*   Poste matériel (CO2 2 kg)\n*   Voiture (zone de travail)\n*   Issue de secours (arrière)\n*   Sortie vers pit-lane\n\n**Liaisons :**\n*   De \"Voiture (zone de travail)\" vers \"Issue de secours (arrière)\" : flèche avec l'étiquette \"évacuation personnel\"\n*   De \"Voiture (zone de travail)\" vers \"Sortie vers pit-lane\" : flique avec l'étiquette \"sortie voiture\"\n\n**Légende :**\nFig. 1 — Plan de principe du stand. Les extincteurs de 6 kg sont à moins de 5 mètres du ravitaillement. Issue de secours arrière : toujours dégagée."
+  },
+  "setup_sheet_Calanques_M26.png": {
+    "sha256": "6b2c8bcfebd36bf7151722a158460600a8121fd7c351402807e58c3a71832e7d",
+    "kind": "table",
+    "markdown": "# Fiche de réglage — Mistral M26 — Circuit des Calanques\n\n| Paramètre | Avant | Arrière |\n| :--- | :---: | :---: |\n| Carrossage | −3,8° | −2,6° |\n| Pincement | +1,0 mm | −3,0 mm |\n| Hauteur de caisse | 72 mm | 78 mm |\n| Amortisseur compression | 12 clics | 10 clics |\n| Amortisseur détente | 14 clics | 13 clics |\n| Barre antiroulis | 3 | 2 |\n| Aile arrière | — | cran 4 (9,5°) |\n| Pressions à chaud visées | 1,85 bar | 1,80 bar |\n\nSéance : essais libres du 11/03/2026. Pilote : P. Almeras. Conditions : sec, 17 °C air / 24 °C piste. Réglage jugé « équilibré » par le pilote."
+  },
+  "tableau_pressions_diagramme.png": {
+    "sha256": "95cf60920b15eb2925f78af468fba7e652b44191d1987fc48437deffea66f6df",
+    "kind": "table",
+    "markdown": "# Pressions de pneus à chaud visées — récapitulatif (composé M)\n\n| Voiture | AV (bar) | AR (bar) | Départ à froid AV | Départ à froid AR |\n| :--- | :---: | :---: | :---: | :---: |\n| Mistral M26 | 1,85 | 1,80 | 1,55 | 1,50 |\n| Sirocco S25 | 1,70 | 1,65 | 1,40 | 1,36 |\n| Libecco L24 | 1,40 | 1,35 | 1,12 | 1,08 |\n\nAffiche d'atelier. Pressions mesurées immédiatement à l'arrivée au stand. Tolérance ±0,03 bar. Mise à jour du 02/03/2026."
+  },
+  "telemetry_trace_freinage.png": {
+    "sha256": "6865a0607590ad11821762df5e1ba7cbe9559baf39f0f9a890a7a4f707149033",
+    "kind": "graph",
+    "markdown": "# Télémétrie — zone de freinage, virage 1 (Calanques, Mistral)\n\n**Axe X :** Distance (m)\n**Axe Y :** Pression (bar) / Vitesse÷3\n\n**Séries :**\n*   Pression de frein AV (bar)\n*   Vitesse / 3 (km/h)\n\n**Valeurs lisibles :**\n\n**Série : Pression de frein AV (bar)**\n*   (0, 0) (≈ lu sur le graphique)\n*   (25, 4) (≈ lu sur le graphique)\n*   (50, 95) (≈ lu sur le graphique)\n*   (75, 110) (≈ lu sur le graphique)\n*   (100, 70) (≈ lu sur le graphique)\n*   (125, 25) (≈ lu sur le graphique)\n*   (150, 0) (≈ lu sur le graphique)\n\n**Série : Vitesse / 3 (km/h)**\n*   (0, 92) (≈ lu sur le graphique)\n*   (25, 91) (≈ lu sur le graphique)\n*   (50, 80) (≈ lu sur le graphique)\n*   (75, 55) (≈ lu sur le graphique)\n*   (100, 42) (≈ lu sur le graphique)\n*   (125, 40) (≈ lu sur le graphique)\n*   (150, 44) (≈ lu sur le graphique)\n\n**Légende en bas :**\nFig. 6 — Trace du freinage à 250 → 110 km/h. Pic de pression avant 110 bar. Freinage trail-braking progressif à partir de 100 m."
+  },
+  "temperatures_freins_courbe.png": {
+    "sha256": "4845c625b3d3b53a4d52fad4a6572ef96fd7066c952e73e8e8f0929bc1db7077",
+    "kind": "graph",
+    "markdown": "# Température du disque avant — Mistral, Mont-Faron, tours 1 à 8\n\n**Axe X :** Tour\n**Axe Y :** Température (°C)\n\n**Séries :**\n*   Disque AV gauche (°C)\n*   Disque AV droit (°C)\n\n**Ligne d'alerte :**\n*   Alerte 720 °C\n\n**Valeurs :**\n\n*   **Disque AV gauche (°C)**\n    *   Tour 1 : 520 (≈ lu sur le graphique)\n    *   Tour 2 : 560 (≈ lu sur le graphique)\n    *   Tour 3 : 590 (≈ lu sur le graphique)\n    *   Tour 4 : 640 (≈ lu sur le graphique)\n    *   Tour 5 : 690 (≈ lu sur le graphique)\n    *   Tour 6 : 735 (≈ lu sur le graphique)\n    *   Tour 7 : 780 (≈ lu sur le graphique)\n    *   Tour 8 : 760 (≈ lu sur le graphique)\n\n*   **Disque AV droit (°C)**\n    *   Tour 1 : 510 (≈ lu sur le graphique)\n    *   Tour 2 : 545 (≈ lu sur le graphique)\n    *   Tour 3 : 580 (≈ lu sur le graphique)\n    *   Tour 4 : 610 (≈ lu sur le graphique)\n    *   Tour 5 : 640 (≈ lu sur le graphique)\n    *   Tour 6 : 660 (≈ lu sur le graphique)\n    *   Tour 7 : 675 (≈ lu sur le graphique)\n    *   Tour 8 : 670 (≈ lu sur le graphique)\n\nFig. 5 — Relevé télémétrie de l'essai du 13/05/2026. Le disque avant gauche dépasse le seuil d'alerte de 720 °C à partir du tour 6 (conduit obstrué)."
+  }
+}

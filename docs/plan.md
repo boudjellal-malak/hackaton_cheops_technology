@@ -38,14 +38,7 @@ Checked on the dev VM in step 1 (10 Dec):
 7. (15:00) No regex metadata, 6 whole docs to the LLM. The header line (Réf., Révision, Date, Véhicule, "à confirmer") stays inside each document's text and the LLM reads it. metadata.py only sets doc_id, path, file_name, format and title (first # heading); every other DocMeta field keeps its default. Search returns the top FINAL_K=6 whole docs (RRF order, reranker off), with no authority sorting and no metadata warnings. The system prompt tells the LLM to prefer PRO-/FT- over FA- over brouillons/notes, to flag contradictions and "à confirmer". Confidence comes only from abstention, citations and guard corrections.
 
 ## Decisions
-
-### Agreed today
-
-| Topic | Decision |
-| --- | --- |
-| Orchestration | `langchain.agents.create_agent` (LangChain 1.5) with middleware; no hand-built graph |
-| LLM | Qwen 3.5 35B on the organisers' VM, OpenAI-compatible API, through `ChatOpenAI(base_url=...)` |
-| Tool transport | `search_docs` and `get_document` in an MCP server (FastMCP, streamable HTTP), loaded by `langchain-mcp-adapters`. This also delivers the MCP bonus |
+Alivers the MCP bonus |
 | Embeddings / rerank | `BAAI/bge-m3` and `BAAI/bge-reranker-v2-m3`, run locally with `sentence-transformers` |
 | Retrieval | BM25 + dense → RRF → dedupe → rerank (optional, `RERANK_ENABLED`) → evidence gate, all inside the tool. No metadata filter |
 | Images | Qwen vision transcribes each PNG once into the committed `data/image_transcripts.json`. That text is indexed and passed to the LLM. The UI shows the PNG when it is cited |
