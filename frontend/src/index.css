@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource/barlow-condensed/700-italic.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
 
 :root {
   --bg: #0B0D10;
@@ -19,7 +21,7 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: "Barlow", system-ui, -apple-system, sans-serif;
   font-size: 16px;
   background: var(--bg);
   color: var(--text);

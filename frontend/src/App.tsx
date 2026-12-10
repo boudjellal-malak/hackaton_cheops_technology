@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Sidebar } from "./components/Sidebar";
 import { Home } from "./pages/Home";
 import { Chat } from "./pages/Chat";
 
@@ -14,23 +13,18 @@ function App() {
     setCurrentPage("chat");
   };
 
-  const handleNewConversation = () => {
-    setCurrentQuestion("");
-    setCurrentPage("home");
-  };
-
   return (
-    <div className="flex h-[100dvh] overflow-hidden bg-[#0B0D10]">
-      <Sidebar
-        selectedVehicle={selectedVehicle}
-        selectedCategory={selectedCategory}
-        onVehicleChange={setSelectedVehicle}
-        onCategoryChange={setSelectedCategory}
-        onNewConversation={handleNewConversation}
-      />
-      
-      <main className="flex-1 lg:ml-0 overflow-hidden">
-        {currentPage === "home" && <Home onSubmit={handleSubmit} />}
+    <div className="h-[100dvh] overflow-hidden bg-[#0B0D10]">
+      <main className="h-full overflow-hidden">
+        {currentPage === "home" && (
+          <Home
+            onSubmit={handleSubmit}
+            selectedVehicle={selectedVehicle}
+            selectedCategory={selectedCategory}
+            onVehicleChange={setSelectedVehicle}
+            onCategoryChange={setSelectedCategory}
+          />
+        )}
         {currentPage === "chat" && (
           <Chat
             initialQuestion={currentQuestion}
