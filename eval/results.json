@@ -1,0 +1,343 @@
+[
+  {
+    "id": "Q01",
+    "question": "Quelle est la puissance maximale du moteur de la Mistral M26 ?",
+    "expected_answer": "410 kW (557 ch) à 6 900 tr/min.",
+    "actual_answer": "La puissance maximale du moteur de la Mistral M26 est de **410 kW (557 ch) à 6 900 tr/min** [S:a2f15401].\n\nCette valeur est également confirmée comme étant la limite de bridage (BoP) pour la voiture en 2026 [S:ed47fd54] et a été mesurée lors des derniers essais sur banc [S:6292bb8f].",
+    "expected_sources": [
+      "moteur_V8T_specifications.md"
+    ],
+    "cited_files": [
+      "moteur_V8T_specifications.md",
+      "reglement_technique_extraits_2026.pdf",
+      "rapport_banc_V8T_2026-03.pdf"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1769.7291509975912
+  },
+  {
+    "id": "Q02",
+    "question": "Quelle quantité d'huile faut-il dans le moteur V8T de la Mistral ?",
+    "expected_answer": "11,5 L, filtre compris (le manuel rév. 1 indiquait 12,0 L, corrigé par le TSB-014).",
+    "actual_answer": "Pour le moteur V8T de la Mistral M26, la quantité d'huile à remplir est de **11,5 L** (filtre compris, carter sec) [S:32fb8880].\n\n**Précisions importantes :**\n*   Le manuel moteur (réf. MAN-V8T-001, rév. 1) indiquait initialement une capacité de 12,0 L [S:3c66f764], mais le bulletin technique TSB-014 a corrigé cette valeur suite à une mesure sur banc : la capacité réelle est de 11,5 L et non 12,0 L [S:32fb8880].\n*   Un sur-remplissage de 0,5 L provoque un moussage de l'huile au-delà de 7 000 tr/min [S:32fb8880].\n*   Le niveau de référence est le repère MAX de la jauge, après 30 secondes de ralenti [S:32fb8880].\n*   L'huile utilisée est de l'ECR Racing 10W-60 [S:52e5a49d].",
+    "expected_sources": [
+      "TSB-014_huile_V8T.md",
+      "procedure_vidange_huile_moteur_M26.md"
+    ],
+    "cited_files": [
+      "TSB-014_huile_V8T.md",
+      "MAN-V8T-001_rev1.pdf",
+      "fiche_atelier_vidange_V8T.html"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1828.7337079964345
+  },
+  {
+    "id": "Q03",
+    "question": "Quel est le couple de serrage des écrous de roue de la Mistral ?",
+    "expected_answer": "140 N·m (5 goujons, écrous M14×1,5).",
+    "actual_answer": "Je ne sais pas. La documentation ECR ne contient pas d'information sur le couple de serrage des écrous de roue pour la Mistral M26.",
+    "expected_sources": [
+      "changement_roues_procedure.html"
+    ],
+    "cited_files": [],
+    "source_found": false,
+    "answer_correct": true,
+    "abstained": true,
+    "confidence": "low",
+    "time_ms": 299.9616899978719
+  },
+  {
+    "id": "Q04",
+    "question": "Quelle pression à chaud viser sur les pneus avant de la Sirocco en composé M ?",
+    "expected_answer": "1,70 bar (1,65 bar à l'arrière).",
+    "actual_answer": "Pour la **Sirocco S25**, la pression à chaud visée sur les pneus avant en composé M est de **1,70 bar** [S:166f2118].\n\nCette valeur est confirmée par le récapitulatif d'atelier [S:535eea4f].\n\n**Informations complémentaires pour la Sirocco S25 en composé M :**\n*   **Pression arrière (AR) :** 1,65 bar [S:166f2118].\n*   **Pression de départ à froid (pneus à 20 °C) :** 1,40 bar AV et 1,36 bar AR [S:166f2118].\n*   **Température de bande de roulement visée :** 90–105 °C [S:166f2118].",
+    "expected_sources": [
+      "pneus_pressions_Sirocco.html"
+    ],
+    "cited_files": [
+      "pneus_pressions_Sirocco.html",
+      "tableau_pressions_diagramme.png"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1737.7747660066234
+  },
+  {
+    "id": "Q05",
+    "question": "Quel liquide de frein et quelle périodicité de purge pour la Mistral ?",
+    "expected_answer": "DOT 5.1 ; purge toutes les 4 heures de roulage et avant chaque meeting (rév. C), vis de purge à 8 N·m.",
+    "actual_answer": "Pour la **Mistral M26**, selon la procédure officielle la plus récente (Réf. PRO-M26-BRK-02, rév. C du 03/02/2026) :\n\n*   **Liquide de frein :** DOT 5.1 [59ea9dda].\n*   **Périodicité de purge :** Toutes les 4 heures de roulage et avant chaque meeting [59ea9dda].\n\n*Note : Le passage au DOT 5.1 s'applique à toutes les voitures de l'écurie depuis le 03/02/2026 [94daf9bd].*",
+    "expected_sources": [
+      "purge_freins_Mistral_revC.pdf"
+    ],
+    "cited_files": [],
+    "source_found": false,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1788.2896610026364
+  },
+  {
+    "id": "Q06",
+    "question": "Que signifie le code défaut E214 sur la Mistral ?",
+    "expected_answer": "Wastegate gauche : position hors plage (recalibrer les wastegates).",
+    "actual_answer": "Sur la **Mistral M26**, le code défaut **E214** signifie :\n\n*   **Désignation :** Wastegate gauche : position hors plage [S:026a7dc9].\n*   **Cause probable :** Actionneur ou tige déréglée [S:026a7dc9].\n*   **Action requise :** Recalibrer les wastegates en suivant la procédure PRO-M26-TURBO-02 [S:026a7dc9].",
+    "expected_sources": [
+      "codes_defaut_ECU_M5_Mistral.pdf"
+    ],
+    "cited_files": [
+      "codes_defaut_ECU_M5_Mistral.pdf"
+    ],
+    "source_found": true,
+    "answer_correct": false,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1340.4235300040455
+  },
+  {
+    "id": "Q07",
+    "question": "Quelle est la température d'alerte de l'huile moteur de la Libeccio ?",
+    "expected_answer": "125 °C (arrêt immédiat à 135 °C).",
+    "actual_answer": "La température d'alerte de l'huile moteur pour la Libeccio L24 est de **125 °C** [S:e23c1b5d].\n\nCette valeur est confirmée par la fiche technique du moteur ECR-L4T qui indique : \"Huile : nominale 95–110 °C, alerte 125 °C, arrêt 135 °C\" [S:f6419554].",
+    "expected_sources": [
+      "seuils_alarme_telemetrie.md"
+    ],
+    "cited_files": [
+      "seuils_alarme_telemetrie.md",
+      "L4T_engine_datasheet.html"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1582.2220030022436
+  },
+  {
+    "id": "Q08",
+    "question": "Quel cran d'aile arrière pour la Mistral au Mont-Faron ?",
+    "expected_answer": "Cran 2 (7,0°).",
+    "actual_answer": "Je ne sais pas. La documentation ECR ne contient pas d'information sur les cran d'aile arrière pour la Mistral M26 au Mont-Faron.",
+    "expected_sources": [
+      "aero_par_circuit_table.md"
+    ],
+    "cited_files": [],
+    "source_found": false,
+    "answer_correct": true,
+    "abstained": true,
+    "confidence": "low",
+    "time_ms": 334.8809759991127
+  },
+  {
+    "id": "Q09",
+    "question": "Quelle est la répartition de freinage par défaut de la Sirocco ?",
+    "expected_answer": "54 % à l'avant.",
+    "actual_answer": "Pour la **Sirocco S25**, la répartition de freinage par défaut est de **54 % à l'avant** [S:974dd028].\n\nSelon la fiche technique FT-BIAS-01, la plage de réglage pour cette voiture est de **50–58 %**, avec un pas de **0,5 %** [S:6e1f9acb].",
+    "expected_sources": [
+      "freins_Sirocco_carbone.pdf"
+    ],
+    "cited_files": [
+      "freins_Sirocco_carbone.pdf",
+      "brake_bias_reglage.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1421.2007819951396
+  },
+  {
+    "id": "Q10",
+    "question": "Quel est le débit maximal de ravitaillement ?",
+    "expected_answer": "12 L/s.",
+    "actual_answer": "Le débit maximal de ravitaillement est de **12 L/s** [S:b625e282].",
+    "expected_sources": [
+      "securite_ravitaillement_procedure.md"
+    ],
+    "cited_files": [
+      "securite_ravitaillement_procedure.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1113.5776169976452
+  },
+  {
+    "id": "Q11",
+    "question": "Quelle est la version de firmware de référence et combien de temps dure la mise à jour ?",
+    "expected_answer": "ECR-FW 4.7.2 ; 12 minutes (ne pas couper l'alimentation).",
+    "actual_answer": "Selon la documentation technique pour la **Mistral M26** et la **Sirocco S25** :\n\n*   La version de firmware de référence en vigueur est **ECR-FW 4.7.2** [S:9331b730].\n*   La mise à jour dure **12 minutes** [S:9331b730].\n\n> ⚠️ **ATTENTION** — Ne jamais mettre à jour le firmware pendant un meeting : le logger est inutilisable pendant 12 minutes [S:9331b730].",
+    "expected_sources": [
+      "mise_a_jour_firmware_procedure.md"
+    ],
+    "cited_files": [
+      "mise_a_jour_firmware_procedure.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1261.1933990046964
+  },
+  {
+    "id": "Q12",
+    "question": "Quel est le temps d'arrêt statique minimal en endurance ?",
+    "expected_answer": "32 secondes.",
+    "actual_answer": "D'après le règlement technique, le temps d'arrêt statique minimal en endurance est de **32 secondes** [S:ed47fd54].\n\nCette règle s'applique à l'ensemble des voitures de l'écurie [S:ed47fd54]. À titre d'information, la procédure d'arrêt de la Mistral M26 précise également que le règlement impose ce temps statique minimum de 32 secondes [S:54a57faa].",
+    "expected_sources": [
+      "reglement_technique_extraits_2026.pdf"
+    ],
+    "cited_files": [
+      "reglement_technique_extraits_2026.pdf",
+      "pit_stop_Mistral_procedure.pdf"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1341.7418249955517
+  },
+  {
+    "id": "Q13",
+    "question": "Quelle est la consommation moyenne de la Mistral au Mont-Faron ?",
+    "expected_answer": "5,6 L par tour.",
+    "actual_answer": "Je ne sais pas. La documentation ECR ne contient pas d'information sur la consommation moyenne de la Mistral M26 au Mont-Faron.",
+    "expected_sources": [
+      "consommation_par_circuit.md"
+    ],
+    "cited_files": [],
+    "source_found": false,
+    "answer_correct": true,
+    "abstained": true,
+    "confidence": "low",
+    "time_ms": 295.389263999823
+  },
+  {
+    "id": "Q14",
+    "question": "Quel écart de température intérieur/extérieur de bande de roulement est acceptable, et que faire à 16 °C d'écart ?",
+    "expected_answer": "8 °C maximum ; à 16 °C le carrossage est trop important : le réduire de 0,2°.",
+    "actual_answer": "Je ne sais pas. La documentation ECR ne précise pas de seuil d'écart de température intérieur/extérieur de bande de roulement acceptable, ni la conduite à tenir à 16 °C d'écart.",
+    "expected_sources": [
+      "pneu_temp_profile.png"
+    ],
+    "cited_files": [],
+    "source_found": false,
+    "answer_correct": true,
+    "abstained": true,
+    "confidence": "low",
+    "time_ms": 358.3876679986133
+  },
+  {
+    "id": "Q15",
+    "question": "Quels extincteurs doit-on avoir au stand ?",
+    "expected_answer": "2 extincteurs à poudre ABC de 6 kg et 1 extincteur CO2 de 2 kg.",
+    "actual_answer": "Pour le stand, l'écurie doit disposer des extincteurs suivants :\n\n*   **2 extincteurs à poudre ABC de 6 kg** : ils doivent être placés à moins de 5 mètres du ravitaillement [S:3af855fe] [S:7296840c].\n*   **1 extincteur CO2 de 2 kg** (pour l'électronique) [S:7296840c].\n\n**Contrôle :**\nCes extincteurs doivent faire l'objet d'un contrôle annuel avec une étiquette de vérification visible [S:7296840c].",
+    "expected_sources": [
+      "extincteurs_stand_consignes.md"
+    ],
+    "cited_files": [
+      "schema_evacuation_stand.png",
+      "extincteurs_stand_consignes.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1365.2014149993192
+  },
+  {
+    "id": "Q16",
+    "question": "Quelle est la masse minimale de la Libeccio ?",
+    "expected_answer": "720 kg, pilote inclus.",
+    "actual_answer": "La masse minimale de la Libeccio L24 est de **720 kg (pilote inclus)** [S:ed47fd54].",
+    "expected_sources": [
+      "reglement_technique_extraits_2026.pdf"
+    ],
+    "cited_files": [
+      "reglement_technique_extraits_2026.pdf"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1123.1800860041403
+  },
+  {
+    "id": "Q17",
+    "question": "Quelle est l'épaisseur minimale des disques de frein de la Mistral ?",
+    "expected_answer": "32,0 mm à l'avant, 30,0 mm à l'arrière.",
+    "actual_answer": "Pour la **Mistral M26**, selon la fiche technique du système de freinage (Réf. SPEC-BRK-M26), l'épaisseur minimale des disques de frein est la suivante :\n\n*   **Avant :** 32,0 mm [S:6c1dad0c].\n*   **Arrière :** 30,0 mm [S:6c1dad0c].",
+    "expected_sources": [
+      "freins_Mistral_spec.md"
+    ],
+    "cited_files": [
+      "freins_Mistral_spec.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1657.8274429994053
+  },
+  {
+    "id": "Q18",
+    "question": "La pression d'huile de la Mistral est de 2,6 bar à 6 000 tr/min : que faire ?",
+    "expected_answer": "Sous le minimum de 3,0 bar : arrêt immédiat.",
+    "actual_answer": "Pour la **Mistral M26**, une pression d'huile de 2,6 bar à 6 000 tr/min est une situation critique.\n\nSelon les spécifications moteur, la pression d'huile à chaud à 6 000 tr/min doit être nominale de **≥ 3,5 bar** [S:a2f15401]. Une valeur inférieure à 3,0 bar est en **alerte** et une valeur inférieure à 2,0 bar impose un **arrêt immédiat** [S:a2f15401].\n\nLa documentation d'interprétation de télémétrie confirme qu'une pression d'huile de 2,6 bar à 6 000 tr/min sur la Mistral M26 signifie \"Sous le minimum de 3,0 bar : danger moteur\" [S:6ec63094].\n\n**Action à entreprendre :**\nVous devez effectuer un **ARRÊT IMMÉDIAT** du moteur [S:6ec63094].",
+    "expected_sources": [
+      "interpretation_telemetrie_exemples.md"
+    ],
+    "cited_files": [
+      "moteur_V8T_specifications.md",
+      "interpretation_telemetrie_exemples.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1552.0221309998306
+  },
+  {
+    "id": "Q19",
+    "question": "Combien de temps maximum un pneu peut-il rester en couvertures chauffantes ?",
+    "expected_answer": "4 heures ; au-delà il est déclassé pour la course.",
+    "actual_answer": "La durée maximale qu'un pneu peut rester en couvertures chauffantes est de **4 heures** [S:b2593af3]. Au-delà de ce délai, le pneu est déclassé pour la course [S:b2593af3].\n\nDe plus, les couvertures doivent être retirées au plus tard 3 minutes avant la sortie des stands [S:b2593af3].",
+    "expected_sources": [
+      "couvertures_chauffantes.md"
+    ],
+    "cited_files": [
+      "couvertures_chauffantes.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1417.7341040049214
+  },
+  {
+    "id": "Q20",
+    "question": "À quel moment passer en pneus pluie ?",
+    "expected_answer": "Piste mouillée sur plus de 50 % du tracé ou flaques sur la trajectoire.",
+    "actual_answer": "D'après la documentation officielle (PRO-TYR-RAIN), le passage en pneus pluie se fait selon les critères suivants :\n\n*   **Piste mouillée sur plus de 50 % du tracé ou présence de flaques sur la trajectoire :** passage aux pneus pluie [S:0796d888].\n*   **Piste humide mais sans eau stagnante :** il faut rester en pneus slicks mediums (M) si le pilote le confirme [S:0796d888].\n*   **Préparation :** Si la météo annonce plus de 40 % de probabilité de pluie, un train de pneus pluie doit être prêt, monté et gonflé 60 minutes avant le départ de la séance [S:0796d888].\n\nEn cas de pluie, il est également demandé de reculer la répartition de freinage de 2 points [S:0796d888].",
+    "expected_sources": [
+      "pneus_pluie_procedure.md"
+    ],
+    "cited_files": [
+      "pneus_pluie_procedure.md"
+    ],
+    "source_found": true,
+    "answer_correct": true,
+    "abstained": false,
+    "confidence": "high",
+    "time_ms": 1532.7234209980816
+  }
+]

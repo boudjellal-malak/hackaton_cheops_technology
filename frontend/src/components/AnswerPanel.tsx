@@ -42,11 +42,16 @@ export function AnswerPanel({ response }: AnswerPanelProps) {
   // Remplacer [S:id] par des numéros et extraire les citations utilisées
   const citationMap = new Map(response.citations.map((c) => [c.id, c]));
   const usedCitations: string[] = [];
+  const citationIndexMap = new Map<string, number>(); // Map citation ID to its display number
   const processedAnswer = response.answer.replace(/\[S:([^\]]+)\]/g, (_, id) => {
     const citation = citationMap.get(id);
     if (citation) {
-      usedCitations.push(id);
-      return `[${usedCitations.length}]`;
+      // Only add to usedCitations if we haven't seen this ID before
+      if (!citationIndexMap.has(id)) {
+        citationIndexMap.set(id, usedCitations.length + 1);
+        usedCitations.push(id);
+      }
+      return `[${citationIndexMap.get(id)}]`;
     }
     return ""; // Marque inconnue = retirée
   });

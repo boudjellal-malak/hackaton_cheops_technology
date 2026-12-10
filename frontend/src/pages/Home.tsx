@@ -63,16 +63,14 @@ export function Home({ onSubmit }: HomeProps) {
           <h2 className="font-['Barlow_Condensed'] font-bold italic uppercase text-[46px] text-[#F4F4F2] leading-none mb-6">
             PRÊT AU DÉPART ?
           </h2>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-2">
             {QUESTIONS.map((question, index) => (
               <button
                 key={index}
                 onClick={() => handleQuestionClick(question.full)}
-                className="text-left px-4 py-3 mb-2 bg-[#15191F] border border-[#2A3038] rounded hover:border-[#FF7A00] hover:bg-[#1A1F26] transition-colors group"
+                className="text-left px-3 py-2 text-sm text-[#6B7280] hover:text-[#9CA3AF] transition-colors"
               >
-                <span className="text-[#A7AFBA] group-hover:text-[#F4F4F2] transition-colors">
-                  {question.display}
-                </span>
+                {question.display}
               </button>
             ))}
           </div>
