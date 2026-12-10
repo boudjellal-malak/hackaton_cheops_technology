@@ -2,29 +2,39 @@
 
 Dec 10, 2026 · @malak
 
-The system is a LangChain 1.5 agent running Qwen 3.5 35B. It calls one MCP tool, `search_docs`, which does hybrid search, reranking and the evidence gate. A citation guard middleware forces cited, number-checked answers or a "je ne sais pas". Everything runs in two containers behind the VM's Nginx (port 3000). Every library version below was installed and checked on 10 Dec 2026, and the agent guard snippet was run against a fake model to confirm the retry-then-abstain loop works.
+The system is a LangChain 1.5 agent running Qwen 3.5 35B. It calls one MCP tool, `search_docs`, which does hybrid search (BM25 + dense), optional reranking and the evidence gate. There is no metadata filter. A citation guard middleware forces cited, number-checked answers or a "je ne sais pas". Everything runs in two containers behind the VM's Nginx (port 3000). Every library version below was installed and checked on 10 Dec 2026, and the agent guard snippet was run against a fake model to confirm the retry-then-abstain loop works.
 
 ## Actual environment (from the organisers' student guide)
 
-This section overrides anything else in the plan that disagrees with it. We are team 3, with two VMs: **dev** and **prod**.
+This section overrides anything else in the plan that disagrees with it. We are team 3 "McLaren" on the team sheet, but **team 1** in the organisers' infra (VM service account `tf-vm-hackaton-isen-1-dev`), with two VMs: **dev** and **prod**.
 
 | Item | Value | How the code uses it |
 | --- | --- | --- |
 | User / home | `coder`, `/home/coder`, passwordless sudo | Project lives in `~/ecr-rag` |
 | Corpus | `/var/hackaton/sources/` (spelled without the h), read-only | `SOURCES_DIR` |
 | Official questions | `questions_reference_20.json` in the hackathon folder | Copied to `eval/reference_20.json`; core of the eval set |
-| LLM | LiteLLM proxy `https://4000-5ay5qc8y6.gobrev.dev/v1`, model `qwen4-35b`, team key `sk-…`; tool calling and vision on; 512k input / 32k output tokens | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`. The key is already in `~/.local/share/code-server/User/chatLanguageModels.json`. Never print or commit it |
-| Postgres | Cloud SQL, private IP, team database, pgvector enabled | `POSTGRES_DSN` = `gcloud secrets versions access latest --secret=db-connection-team3 --project=hackaton-isen`. Used for conversation memory only. Never create another Postgres |
+| LLM | LiteLLM proxy `https://4000-5ay5qc8y6.gobrev.dev/v1`, model `qwen4-35b`, team key `sk-…`; tool calling and vision on; 512k input / 32k output tokens | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`. `chatLanguageModels.json` only holds an `${input:…}` placeholder, so a teammate types the real `sk-` key into `.env` by hand. Never print, paste in chat or commit it |
+| Postgres | Cloud SQL, private IP, team database, pgvector enabled | `POSTGRES_DSN` = `gcloud secrets versions access latest --secret=db-connection-team1 --project=hackaton-isen` (team1 works; team3 is denied). DB user `team1`. Used for conversation memory only. Never create another Postgres |
 | Reverse proxy | Host Nginx on **port 3000**, site `rag-chatbot`, already forwards `/api/` to port 8000 | We reuse it: no Nginx container. We add `/` (React build) and `/mcp` to this site |
 | Containers | Docker without sudo | `api` and `mcp` containers publish 8000 and 8001 on 127.0.0.1 only |
 | Tools | Python 3.13 (pyenv), Node LTS (nvm), gcloud, psql, GCS buckets | venv on Python 3.13 |
+| Hardware (dev VM) | **No GPU**, 2 CPU cores, 7.8 GiB RAM (about 5.4 free), torch 2.15.0+cpu | `DEVICE=cpu`. The bge models are loaded **only in the `mcp` container**, and the index is rebuilt inside it. Reranker behind `RERANK_ENABLED` |
 | N4 production | Separate prod VM | `git clone` on prod, same `.env` with the prod values, `make up && make rebuild-prod` |
 
-Three things to verify in the first step:
+Checked on the dev VM in step 1 (10 Dec):
 
-- Whether the LiteLLM proxy accepts `extra_body={"chat_template_kwargs": {"enable_thinking": False}}`. If it returns an error, remove `extra_body` everywhere.
-- Whether the `rag-chatbot` site strips the `/api` prefix. FastAPI routes are written without it (`/chat`), so the site's `proxy_pass` must end with a slash: `proxy_pass http://127.0.0.1:8000/;`.
-- Whether a container can reach the Cloud SQL private IP. It normally can, through the VM's network. If not, run `api` with `network_mode: host`.
+- LiteLLM accepts `extra_body={"chat_template_kwargs": {"enable_thinking": False}}`: keep it.
+- The `rag-chatbot` site already has `proxy_pass http://127.0.0.1:8000/;` (trailing slash), so `/api` is stripped and FastAPI routes are written without it (`/chat`).
+- The VM reaches the Cloud SQL private IP with user `team1`. Whether a **container** reaches it is checked in prompt 14; if not, run `api` with `network_mode: host`.
+
+### Changes agreed after step 1 (override the rest of the plan)
+
+1. **No metadata filtering.** `search_docs(query)` and `search(query)` take only the query. No `vehicle`/`category` arguments, no `/filters` endpoint, no car or category selector in the UI, and `ChatRequest` is just `{message, thread_id}`. The car name stays in the query text, so BM25 and dense search still favour the right car. Each passage still shows its `Véhicule`, authority and warning, and the system prompt tells the LLM to answer only from passages for the asked car (one search per car for multi-car questions). Metadata (`vehicles`, `category`) is still extracted and stored, just never used to drop results.
+2. **The agent writes the search query.** The tool description and system prompt tell it to write a short French query with the car (name + code), the part/system and what is asked, to keep exact references and part numbers as they are, to rewrite follow-ups ("et pour la M26 ?") as a full query, and to retry once with other words before abstaining. The eval logs each query.
+3. **Reranker for a CPU-only VM.** Pipeline: BM25 top 50 + dense top 50 → RRF → dedupe by parent → reranker on the top `RERANK_CANDIDATES=10` parents (pairs truncated to 512 tokens) → gate → top `FINAL_K=5` full parents to the LLM. `RERANK_ENABLED` (default `false` until timed) switches the reranker off; then the order is RRF and the gate uses the best dense cosine. Turn it on only if eval shows it fixes misses and costs under about 3 s per question; if it helps but is slow, try 5 candidates × 384 tokens.
+4. **Models only in `mcp`.** The `api` container never imports `ecr.retrieval.models`. The index rebuild runs inside the `mcp` process (POST `/admin/rebuild` custom route on the MCP server, reusing the loaded embedder); `POST /api/ingest` just forwards to it. `make rebuild-prod` calls that route.
+5. **Python 3.13** everywhere (VM has 3.13 via pyenv; all pins install on it). Docker base image `python:3.13-slim`.
+6. `config.py` and `schemas.py` were committed in step 1 with the old fields. Prompt 6 adds `rerank_enabled`, `rerank_max_length` and the new defaults to `config.py`; prompt 10 removes `vehicle`/`category` from `ChatRequest`.
 
 ## Decisions
 
@@ -36,7 +46,7 @@ Three things to verify in the first step:
 | LLM | Qwen 3.5 35B on the organisers' VM, OpenAI-compatible API, through `ChatOpenAI(base_url=...)` |
 | Tool transport | `search_docs` and `get_document` in an MCP server (FastMCP, streamable HTTP), loaded by `langchain-mcp-adapters`. This also delivers the MCP bonus |
 | Embeddings / rerank | `BAAI/bge-m3` and `BAAI/bge-reranker-v2-m3`, run locally with `sentence-transformers` |
-| Retrieval | BM25 + dense → RRF → vehicle filter → rerank → evidence gate, all inside the tool |
+| Retrieval | BM25 + dense → RRF → dedupe → rerank (optional, `RERANK_ENABLED`) → evidence gate, all inside the tool. No metadata filter |
 | Images | Qwen vision transcribes each PNG once into the committed `data/image_transcripts.json`. That text is indexed and passed to the LLM. The UI shows the PNG when it is cited |
 | Metadata | Header regex (Réf., Révision, Date, Véhicule); authority PRO/FT > FA > BROUILLON |
 | Guard | `@after_model` checks for a tool call, valid citations and that every number appears in its cited passage. Up to 2 corrections, then abstain |
@@ -67,15 +77,15 @@ Every key and every parent starts with the contextual header, e.g. `[FT-IGN-010 
 
 **Validate with the eval set at 15:00.** Run the baseline (whole documents only, `ROW_KEYS=false`) first. Look at the multi-car table questions: if the right document is missing from the top 5 on any of them, rebuild with `ROW_KEYS=true` and compare Recall@5 and exact-value accuracy. Keep row keys only if they help, and try `INDEX_SECTION_KEYS=true` the same way. Every setting, including the 1,000-token threshold, is a config value, so each comparison is a `.env` change plus `make index`.
 
-### To confirm as a team (defaults shown; the plan already uses them)
+### Settled on the VM (was "to confirm")
 
-- [ ] **Qwen model name and tool-call support on the VM.** Run `GET /v1/models` and test one tool call. If it runs on vLLM, it needs `--enable-auto-tool-choice` and a Qwen tool-call parser. The organisers may already have set this up.
-- [ ] **Thinking mode off** for chat (`chat_template_kwargs.enable_thinking=false`). The default is off, because it's faster and gives cleaner citations.
-- [ ] **GPU or CPU for bge models.** The default is `DEVICE=cuda` if `nvidia-smi` shows at least 6 GB free, otherwise `cpu`.
-- [ ] **Hugging Face access from the VM.** Without it, someone downloads the two models on a laptop and copies them to `data/models/`.
-- [ ] **Gate threshold.** Start at 0.15 and calibrate on the gold set at 15:00.
+- [x] **Model and tool calling:** `qwen4-35b` through LiteLLM, tool calling works.
+- [x] **Thinking mode off** through `extra_body` (accepted by LiteLLM).
+- [x] **CPU only** (no GPU): `DEVICE=cpu`, reranker optional.
+- [x] **Ports:** host Nginx on 3000, API on 8000, MCP on 8001.
+- [ ] **Hugging Face access from the VM.** Checked the first time the models load (prompt 6). Without it, copy the models to `data/models/`.
+- [ ] **Gate threshold.** Start at 0.15 (reranker) or calibrate on dense cosine if the reranker is off, on the gold set at 15:00.
 - [ ] **Answer language.** The user's language, French by default.
-- [ ] **Ports.** Nginx on 80, API on 8000, MCP on 8001, Qwen at whatever port the VM uses.
 
 ## Repository layout
 
@@ -108,7 +118,7 @@ ecr-rag/
 │   ├── retrieval/
 │   │   ├── models.py             # cached bge-m3 + reranker loaders            P2
 │   │   ├── index_store.py        # save/load index bundle, hot reload          P2
-│   │   └── search.py             # hybrid + RRF + filter + rerank + gate       P2
+│   │   └── search.py             # hybrid + RRF + dedupe + rerank + gate       P2
 │   ├── mcp_server.py             # FastMCP: search_docs, get_document          P2
 │   ├── agent/
 │   │   ├── prompts.py            # system prompt, summary prompt               P3
@@ -134,7 +144,7 @@ Rules for everyone: `main` must always pass `make test`. Work on short branches 
 
 ## Libraries and pinned versions
 
-These are the latest PyPI versions on 10 Dec 2026. The LangChain/LangGraph/MCP set was installed together in a clean venv without conflicts. Use Python 3.11 or 3.12. Do not add `langchain-community`, which is being sunset (it prints a deprecation warning on import). BM25 uses `rank-bm25` directly.
+These are the latest PyPI versions on 10 Dec 2026. The LangChain/LangGraph/MCP set was installed together in a clean venv without conflicts. Use Python 3.13 (the VM's version; every pin below installs on it). Do not add `langchain-community`, which is being sunset (it prints a deprecation warning on import). BM25 uses `rank-bm25` directly.
 
 ```text
 # requirements.txt
@@ -159,7 +169,7 @@ lxml==6.2.1
 rank-bm25==0.2.2
 numpy==2.5.5
 sentence-transformers==6.3.0
-torch==2.15.0            # CPU wheel in Docker unless the VM has a free GPU
+torch==2.15.0            # CPU wheel (the VM has no GPU)
 unidecode==1.4.0
 pyyaml==6.0.4
 python-multipart==0.0.34
@@ -202,17 +212,20 @@ These two files are the contract between the four people. Freeze them by 11:45; 
 SOURCES_DIR=/var/hackaton/sources
 DATA_DIR=./data
 LLM_BASE_URL=https://4000-5ay5qc8y6.gobrev.dev/v1
-LLM_API_KEY=sk-REPLACE_ME            # team key from ~/.local/share/code-server/User/chatLanguageModels.json; never commit
+LLM_API_KEY=sk-REPLACE_ME            # team key, typed into .env by hand; never print or commit
 LLM_MODEL=qwen4-35b
 MCP_URL=http://localhost:8001/mcp
 EMBED_MODEL=BAAI/bge-m3
 RERANK_MODEL=BAAI/bge-reranker-v2-m3
-DEVICE=cpu                           # cuda only if nvidia-smi shows >= 6 GB free
+DEVICE=cpu                           # the VM has no GPU
+RERANK_ENABLED=false                 # turn on only if eval shows it helps and stays under ~3 s/question
+RERANK_CANDIDATES=10
+FINAL_K=5
 GATE_THRESHOLD=0.15
 ROW_KEYS=false
 INDEX_SECTION_KEYS=false
 ADMIN_TOKEN=change-me
-POSTGRES_DSN=                        # from: gcloud secrets versions access latest --secret=db-connection-team3 --project=hackaton-isen ; empty = in-memory
+POSTGRES_DSN=                        # from: gcloud secrets versions access latest --secret=db-connection-team1 --project=hackaton-isen ; empty = in-memory
 ```
 
 ### `ecr/config.py`
@@ -236,8 +249,10 @@ class Settings(BaseSettings):
     bm25_k: int = 50
     dense_k: int = 50
     rrf_k: int = 60
-    rerank_candidates: int = 40
-    final_k: int = 6
+    rerank_enabled: bool = False       # CPU-only VM: off until eval shows it helps
+    rerank_candidates: int = 10
+    rerank_max_length: int = 512       # tokens per (query, passage) pair
+    final_k: int = 5
     gate_threshold: float = 0.15
     parent_max_chars: int = 6000
     whole_doc_max_tokens: int = 1000   # docs at or under this are one parent
@@ -311,7 +326,7 @@ class Passage(BaseModel):          # what search_docs returns per hit
     date: str | None
     vehicles: list[str]
     warning: str | None            # e.g. "Brouillon non validé" or "Valeur lue sur un graphique"
-    score: float                   # reranker score 0..1
+    score: float                   # reranker score 0..1, or dense cosine when the reranker is off
     text: str
 
 class SearchResult(BaseModel):
@@ -331,8 +346,6 @@ class Citation(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     thread_id: str
-    vehicle: str | None = None
-    category: str | None = None
 
 class ChatResponse(BaseModel):
     answer: str
@@ -378,11 +391,11 @@ def chunk_document(meta: DocMeta, markdown: str, n_tokens: int) -> tuple[list[Pa
 #   {"<relative path>": {"sha256": str, "kind": "table|diagram|graph|text", "markdown": str}}
 
 # ecr/ingest/build_index.py  (P2)  CLI + function
-def build_index(settings: Settings) -> dict   # returns manifest dict; also used by POST /ingest
+def build_index(settings: Settings) -> dict   # returns manifest dict; also run by the MCP server's /admin/rebuild route
 
 # ecr/retrieval/models.py  (P2)
 def get_embedder() -> SentenceTransformer     # lru_cache
-def get_reranker() -> CrossEncoder            # lru_cache
+def get_reranker() -> CrossEncoder            # lru_cache; only called when settings.rerank_enabled
 
 # ecr/retrieval/index_store.py  (P2)
 class IndexStore:
@@ -393,10 +406,10 @@ class IndexStore:
 def get_store() -> IndexStore                 # reloads automatically when manifest.json mtime changes
 
 # ecr/retrieval/search.py  (P2)
-def search(query: str, vehicle: str | None = None, category: str | None = None) -> SearchResult
+def search(query: str) -> SearchResult
 
 # ecr/mcp_server.py  (P2)   tools exposed over MCP
-search_docs(query: str, vehicle: str | None = None, category: str | None = None) -> str   # JSON of SearchResult
+search_docs(query: str) -> str                # JSON of SearchResult
 get_document(doc_ref: str) -> str             # full Markdown of one document by ref or doc_id
 
 # ecr/agent/guard.py  (P3)
@@ -419,9 +432,8 @@ Nginx serves `the React build` at `/` and proxies `/api/` to FastAPI on port 800
 | --- | --- | --- | --- | --- |
 | POST | `/chat` | `ChatRequest` | `ChatResponse` | Main endpoint. Same `thread_id` keeps the conversation |
 | GET | `/health` | — | `{"status":"ok","docs":131,"chunks":N,"built_at":"...","llm":"<model>"}` | Reads `manifest.json` |
-| POST | `/ingest` | header `X-Admin-Token` | manifest dict | Runs `build_index()` (N4); the MCP server hot-reloads |
+| POST | `/ingest` | header `X-Admin-Token` | manifest dict | Forwards to the MCP server's `POST /admin/rebuild` (same token), which runs `build_index()` in-process and hot-reloads (N4). The api container never loads models |
 | GET | `/files/{doc_id}` | — | Raw source file (PNG inline, others as text) | For citation links and showing images |
-| GET | `/filters` | — | `{"vehicles":[...],"categories":[...]}` | For UI dropdowns |
 
 Example `/chat` exchange:
 
@@ -451,7 +463,7 @@ There are two containers. `mcp` holds the models and the index; `api` holds the 
 ### `docker/Dockerfile`
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.13-slim
 ENV PYTHONUNBUFFERED=1 HF_HOME=/app/data/models/hf
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
@@ -460,9 +472,10 @@ RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/wh
 COPY ecr ./ecr
 # Pre-download models at build time so prod never downloads at runtime (needs internet during build)
 RUN python -c "from sentence_transformers import SentenceTransformer, CrossEncoder; SentenceTransformer('BAAI/bge-m3'); CrossEncoder('BAAI/bge-reranker-v2-m3')" || echo 'model prefetch skipped'
+# Only the mcp service loads these models at runtime; api never imports ecr.retrieval.models (2 cores, 7.8 GiB RAM).
 ```
 
-If the VM has no internet, copy `data/models/hf` from a laptop and mount it; `HF_HOME` points there. If a GPU is free, drop the `--extra-index-url` line and add `deploy.resources.reservations.devices` to `mcp`. Docling downloads its own layout models on first use: run `make index` once on dev and copy the cache along with the models.
+If the VM has no internet, copy `data/models/hf` from a laptop and mount it; `HF_HOME` points there. Docling downloads its own layout models on first use: run `make index` once on dev and copy the cache along with the models.
 
 ### `docker-compose.yml`
 
@@ -532,7 +545,7 @@ test:   ; pytest -q
 eval:   ; python eval/run_eval.py --url http://localhost/api
 up:     ; docker compose up -d --build
 web:    ; cd frontend && npm ci && npm run build && sudo mkdir -p /var/www/ecr && sudo rsync -a --delete dist/ /var/www/ecr/
-rebuild-prod: ; docker compose run --rm api python -m ecr.ingest.build_index && docker compose restart mcp
+rebuild-prod: ; set -a; . ./.env; set +a; curl -fsS -X POST -H "X-Admin-Token: $$ADMIN_TOKEN" http://127.0.0.1:8001/admin/rebuild
 ```
 
 **N4 on the prod VM:** `git clone` the repo into `~/ecr-rag`, create `.env` (same LLM values; read `POSTGRES_DSN` from Secret Manager again), `make up && make rebuild-prod && make web`, and apply the same Nginx additions. Check that `http://<prod-VM>:3000/api/health` shows 131 docs. Rehearse this by 17:30.
@@ -554,7 +567,7 @@ Each owner runs their prompts in order (prompt numbers refer to the next section
 | 13:00 | Index v1 | `make index` covers all 131 files; `search("couple bougies Sirocco")` returns FT-IGN-010 first |
 | 14:00 | End to end | `curl /chat` returns a cited answer through MCP + Qwen |
 | 15:00 | First eval | `make eval` on the gold set; calibrate `GATE_THRESHOLD`; decide ROW\_KEYS from the multi-car table questions |
-| 16:30 | UI complete | Chat, citations, image preview, confidence badge, filters, procedure stepper |
+| 16:30 | UI complete | Chat, citations, image preview, confidence badge, procedure stepper |
 | 17:30 | Prod deploy | `make up && make rebuild-prod` on prod, `/health` shows 131 docs |
 | 19:00 | Feature freeze | Only bug fixes and eval-driven prompt tweaks after this |
 | 21:30 | Final eval + tag | Final redeploy from the tag only |
@@ -566,7 +579,7 @@ Paste the **shared preamble** first, then one prompt. Attach `ecr/config.py` and
 ### Shared preamble (paste before every prompt)
 
 ```text
-You are writing Python 3.11 code for "ecr", a RAG assistant over 131 French technical documents of a fictional racing team.
+You are writing Python 3.13 code for "ecr", a RAG assistant over 131 French technical documents of a fictional racing team.
 Rules:
 - Use ONLY the libraries and versions in requirements.txt. Do not use langchain-community, LlamaIndex, or create_react_agent.
 - Import settings with `from ecr.config import get_settings` and models with `from ecr.schemas import ...`. Do not redefine them.
@@ -685,7 +698,8 @@ Write ecr/retrieval/models.py, ecr/ingest/build_index.py, ecr/retrieval/index_st
 models.py:
   from sentence_transformers import SentenceTransformer, CrossEncoder
   @lru_cache get_embedder(): SentenceTransformer(settings.embed_model, device=settings.device)
-  @lru_cache get_reranker(): CrossEncoder(settings.rerank_model, device=settings.device, max_length=1024)
+  @lru_cache get_reranker(): CrossEncoder(settings.rerank_model, device=settings.device, max_length=settings.rerank_max_length)
+  First add to ecr/config.py: rerank_enabled: bool = False, rerank_max_length: int = 512, and change the defaults rerank_candidates=10, final_k=5. Change nothing else in config.py.
 build_index.py (also `if __name__ == "__main__"`):
   1. Load transcripts JSON and metadata_overrides.yaml (empty if missing).
   2. For every file under SOURCES_DIR (sorted, extensions md/html/htm/pdf/png): markdown = load_markdown(); n_tokens = len(get_embedder().tokenizer(markdown)["input_ids"]); meta = extract_metadata(); parents, chunks = chunk_document(meta, markdown, n_tokens). Record rows for data/index/doc_lengths.csv (path, format, n_tokens).
@@ -694,18 +708,18 @@ build_index.py (also `if __name__ == "__main__"`):
   5. Write to a temp dir then atomically rename to data/index: docs.jsonl, parents.jsonl, chunks.jsonl, dense.npy, bm25.pkl (pickle), manifest.json {built_at, n_docs, n_parents, n_chunks, embed_model, files_failed: [...]} . Catch per-file exceptions, log them, continue.
   6. Return manifest. Print counts per format.
 index_store.py: IndexStore.load(index_dir) reads all files; get_store() caches it and reloads when manifest.json mtime changes.
-search.py search(query, vehicle=None, category=None) -> SearchResult:
-  1. vehicle = vehicle or detect_vehicle(query).
+search.py search(query) -> SearchResult   (NO metadata filter: no vehicle or category argument, never drop a result because of its metadata)
+  1. (removed: no vehicle detection here)
   2. Dense: q = embedder.encode([query], normalize_embeddings=True)[0]; scores = store.dense @ q; top settings.dense_k.
   3. BM25: store.bm25.get_scores(tokenize(query)); top settings.bm25_k. Add +5 BM25 score to chunks whose text contains any extract_refs(query) exactly.
   4. RRF: score[c] = sum(1/(settings.rrf_k + rank)) over both lists (rank starts at 1).
-  5. Filter: if vehicle, drop chunks whose vehicles is non-empty and contains neither vehicle nor "ALL". If category, keep only docs with that category.
-  6. Dedupe by parent_id keeping best RRF; take top settings.rerank_candidates parents.
-  7. Rerank: pairs = [(query, parent.text[:4000])]; s = get_reranker().predict(pairs) (sentence-transformers returns 0..1 for this model; if values fall outside 0..1 apply sigmoid). Sort desc, keep settings.final_k.
+  5. (removed: no metadata filter)
+  6. Dedupe by parent_id keeping best RRF. For each parent also keep its best dense cosine.
+  7. If settings.rerank_enabled: take the top settings.rerank_candidates parents; pairs = [(query, parent.text[:2000])]; s = get_reranker().predict(pairs) (0..1 for this model; if values fall outside 0..1 apply sigmoid); score = s; sort desc. Else: keep RRF order and score = best dense cosine of the parent. Keep settings.final_k. Log the search time in ms.
   8. Sort ties so that higher meta.authority comes first among scores within 0.05.
   9. Gate: if no result or best score < settings.gate_threshold -> SearchResult(found=False, reason="aucun passage suffisamment pertinent").
   10. Build Passage objects: warning = "Brouillon non validé : ne pas utiliser comme valeur officielle" if doc_type==informal_note or uncertain; "Copie abrégée de {derived_from}" if derived_from; "Valeurs lues sur graphique (approximatives)" if format png and kind graph.
-Acceptance: `make index` processes 131 files with files_failed == []; search("couple de serrage bougies Sirocco") returns FT-IGN-010 first; search("recette de la tarte aux pommes") returns found=False.
+Acceptance: `make index` processes 131 files with files_failed == []; search("couple de serrage bougies Sirocco S25") returns FT-IGN-010 in the top 3 with reranker off AND on; search("recette de la tarte aux pommes") returns found=False; print the search time with the reranker off and on (on a 2-core CPU, reranking 10 × 512 tokens is expected to take a few seconds).
 ```
 
 ### Prompt 7 — MCP server (P2)
@@ -718,13 +732,16 @@ Write ecr/mcp_server.py using the MCP Python SDK 1.30 (NOT FastMCP 2.x, NOT mcp 
   from ecr.retrieval.index_store import get_store
   mcp = FastMCP("ecr-docs", instructions="Recherche dans la documentation technique de l'écurie ECR.", host="0.0.0.0", port=8001)
   @mcp.tool()
-  def search_docs(query: str, vehicle: str | None = None, category: str | None = None) -> str:
-      """Cherche dans la documentation ECR. Renvoie des passages avec un id à citer sous la forme [S:id]. Préciser vehicle (Mistral M26, Sirocco S25, Libeccio L24) si la question concerne une voiture."""
-      return search(query, vehicle, category).model_dump_json()
+  def search_docs(query: str) -> str:
+      """Cherche dans la documentation ECR. query = requête courte en français avec la voiture (nom + code, ex. "Sirocco S25"), la pièce ou le système et ce qui est demandé ; recopie telles quelles les références (ex. FT-IGN-010) et numéros de pièce. Renvoie des passages avec un id à citer sous la forme [S:id]."""
+      return search(query).model_dump_json()
   @mcp.tool()
   def get_document(doc_ref: str) -> str:
       """Renvoie le texte complet d'un document par sa référence (ex. FT-IGN-010) ou son doc_id."""
       ... look up store.docs by ref or doc_id, return header + concatenated parents text, or JSON {"found": false}.
+  @mcp.custom_route("/admin/rebuild", methods=["POST"])
+  async def rebuild(request):   # starlette Request -> JSONResponse
+      ... require header X-Admin-Token == settings.admin_token (else 401); manifest = await asyncio.to_thread(build_index, settings); return JSONResponse(manifest). Reuses the already-loaded embedder; get_store() hot-reloads on the new manifest.
   if __name__ == "__main__":
       get_store()   # warm up index and models
       mcp.run(transport="streamable-http")   # serves http://0.0.0.0:8001/mcp
@@ -753,7 +770,7 @@ Create ecr/agent/prompts.py with SYSTEM_PROMPT and SUMMARY_PROMPT exactly as bel
 # ecr/agent/prompts.py
 SYSTEM_PROMPT = """Tu es l'assistant technique de l'écurie de course ECR. Tu réponds UNIQUEMENT à partir de la documentation ECR obtenue avec l'outil search_docs.
 Règles :
-1. Pour toute question technique, appelle d'abord search_docs (une ou plusieurs fois). Indique vehicle si une voiture est mentionnée (Mistral M26, Sirocco S25, Libeccio L24). Si des filtres sont donnés entre crochets, transmets-les à l'outil.
+1. Pour toute question technique, appelle d'abord search_docs. Écris une requête courte en français : la voiture (nom + code : Mistral M26, Sirocco S25, Libeccio L24), la pièce ou le système, et ce qui est demandé. Recopie telles quelles les références et numéros de pièce. Pour une question de suivi (« et pour la M26 ? »), réécris une requête complète. Pour plusieurs voitures, fais une recherche par voiture. Si rien d'utile, réessaie une fois avec d'autres mots. N'utilise que les passages dont le Véhicule correspond à la voiture demandée (ou « Toutes ») et nomme la voiture dans ta réponse.
 2. Chaque phrase factuelle se termine par sa citation [S:id], avec l'id exact d'un passage renvoyé. Jamais d'id inventé.
 3. Recopie les valeurs et unités exactement comme dans le passage. Ne convertis pas, n'arrondis pas, ne complète pas avec tes connaissances : l'écurie et ses voitures sont fictives.
 4. Si found=false ou si les passages ne répondent pas, réponds exactement : "Je ne sais pas" puis une phrase expliquant ce qui manque.
@@ -913,7 +930,7 @@ Write ecr/api/main.py:
             yield
   CORS allow all (demo). /health also returns "memory": app.state.memory.
 - POST /chat (ChatRequest -> ChatResponse):
-    text = req.message; if req.vehicle or req.category: prefix "[Filtres: véhicule=..., catégorie=...] ".
+    text = req.message. (First remove vehicle and category from ChatRequest in ecr/schemas.py.)
     result = await app.state.agent.ainvoke({"messages": [{"role":"user","content": text}]}, config={"configurable":{"thread_id": req.thread_id}})
     msgs = result["messages"]; answer = guard._text(msgs[-1].content)
     passages = collect_turn_passages(msgs); cited ids = CITE_RE.findall(answer) in order, unique, kept only if in passages.
@@ -922,9 +939,8 @@ Write ecr/api/main.py:
     confidence per the rule in the REST API section, using count_corrections(msgs).
     On exceptions return 503 with {"detail": "LLM indisponible"}; never 500 with a stack trace.
 - GET /health: manifest.json content + {"status":"ok","llm":settings.llm_model}.
-- POST /ingest: require header X-Admin-Token == settings.admin_token; run build_index(settings) in a thread (await asyncio.to_thread(...)); return manifest.
+- POST /ingest: require header X-Admin-Token == settings.admin_token; forward with httpx to the MCP server's POST /admin/rebuild (base URL = settings.mcp_url without the trailing /mcp, same token header, timeout 600 s) and return its JSON. Do NOT import ecr.retrieval or build_index in the api: it must never load the bge models.
 - GET /files/{doc_id}: look up docs.jsonl, return FileResponse of SOURCES_DIR/path (media type from suffix). Reject anything not in docs.jsonl.
-- GET /filters: distinct vehicles and categories from docs.jsonl.
 Acceptance: tests/test_api.py with FastAPI TestClient and a monkeypatched build_agent returning a stub whose ainvoke returns a fixed message list (HumanMessage, AIMessage with tool_calls, ToolMessage with a passage JSON, final AIMessage citing it); assert citations[0].id, confidence and abstained=false; and a stub answering "Je ne sais pas" gives abstained=true, confidence="low".
 ```
 
@@ -982,13 +998,13 @@ If ui.shadcn.com is blocked on the VM, run step 5 on a laptop and commit `compon
 You are working in frontend/ (React 19, Vite 8, TypeScript 7, Tailwind CSS v4, shadcn/ui already installed in src/components/ui, icons from lucide-react, Markdown via react-markdown 10 + remark-gfm).
 Hard rules: do NOT create tailwind.config.js or postcss.config.js; do NOT add "baseUrl" to any tsconfig; import shadcn components from "@/components/ui/..."; style only with Tailwind classes and the CSS variables shadcn put in src/index.css; no other UI library; no state library (useState/useReducer only).
 Backend contract (via the /api prefix; Vite proxies it in dev, Nginx in prod):
-  POST /api/chat {message, thread_id, vehicle?, category?} -> {answer, citations:[{id, doc_ref, title, file, url, excerpt, is_image}], confidence:"high"|"medium"|"low", abstained}
-  GET /api/filters -> {vehicles:[], categories:[]}   GET /api/health -> {status, n_docs, built_at, llm}
+  POST /api/chat {message, thread_id} -> {answer, citations:[{id, doc_ref, title, file, url, excerpt, is_image}], confidence:"high"|"medium"|"low", abstained}
+  GET /api/health -> {status, n_docs, built_at, llm}
 Create:
 - src/lib/types.ts: the TypeScript types above.
-- src/lib/api.ts: chat(), getFilters(), getHealth() with fetch; throw on non-200.
+- src/lib/api.ts: chat(), getHealth() with fetch; throw on non-200.
 - src/App.tsx: two-column layout, Sidebar (w-72, hidden on mobile behind a Sheet-like toggle) + ChatView. Dark sidebar, light chat area; accent papaya orange used sparingly (add --accent-brand: #ff8000 in index.css under :root).
-- components/Sidebar.tsx: "ECR Assistant" title, "Nouvelle conversation" Button (new crypto.randomUUID(), saved in localStorage "ecr_thread", clears messages), Véhicule and Catégorie Select filled from getFilters() with an "Toutes" option, footer status from getHealth(): "131 documents indexés · Qwen".
+- components/Sidebar.tsx: "ECR Assistant" title, "Nouvelle conversation" Button (new crypto.randomUUID(), saved in localStorage "ecr_thread", clears messages), footer status from getHealth(): "131 documents indexés · Qwen".
 - components/ChatView.tsx: ScrollArea of messages auto-scrolling to bottom; empty state with 3 clickable example questions ("Quel couple de serrage pour les bougies de la Sirocco ?", "Procédure de vidange du V8T de la Mistral", "Quelle est la pression des pneus pour Monaco ?"); bottom input bar: Textarea (Enter sends, Shift+Enter newline), send Button with Send icon, disabled while waiting; typing indicator (three animated dots) while waiting; toast (sonner) on error.
 - components/MessageBubble.tsx: user messages right-aligned in a muted rounded bubble; assistant messages left in a Card. Render answer with <ReactMarkdown remarkPlugins={[remarkGfm]} components={...}> styling tables, lists and blockquotes with Tailwind (no @tailwindcss/typography). Before rendering, replace every [S:xxxxxxxx] in the answer with a placeholder link "[n](#cite-xxxxxxxx)" where n is its order in citations; in components.a render links starting with "#cite-" as <CitationChip>. Under the answer: ConfidenceBadge and a row of source chips (doc_ref + title).
 - components/CitationChip.tsx: small superscript Badge "1"; click opens SourceDialog for that citation.
@@ -1023,7 +1039,7 @@ Acceptance: runs on 5 sample questions and produces report.md. The team then fil
 ```text
 The team already has a dedicated Cloud SQL PostgreSQL database. Do NOT install Postgres, do NOT add a postgres container, do NOT run initdb or CREATE DATABASE.
 1. Read the connection string WITHOUT printing it:
-   DSN=$(gcloud secrets versions access latest --secret=db-connection-team3 --project=hackaton-isen)
+   DSN=$(gcloud secrets versions access latest --secret=db-connection-team1 --project=hackaton-isen)
    Write it into .env as POSTGRES_DSN (append "?options=-csearch_path%3Decr_chat" after step 2 succeeds). Never echo it, never commit .env.
 2. Test from the VM: psql "$DSN" -c "select current_user;" then psql "$DSN" -c "CREATE SCHEMA IF NOT EXISTS ecr_chat;" (if permission is denied, skip the schema and the search_path option).
 3. Test from the api container: docker compose run --rm api python -c "import psycopg,os; psycopg.connect(os.environ['POSTGRES_DSN']).execute('select 1'); print('ok')". If it cannot connect, switch api to network_mode: host as described in the Docker section.
