@@ -108,9 +108,11 @@ export function SourceModal({ citation, onClose }: SourceModalProps) {
                 Aperçu
               </h3>
               <div className="bg-[#0B0D10] border border-[#2A3038] rounded p-4 flex items-center justify-center min-h-[200px]">
-                <p className="text-[#A7AFBA] text-base">
-                  Image non disponible en mode mock
-                </p>
+                <img
+                  src={fileUrl(citation.url)}
+                  alt={citation.title}
+                  className="max-w-full max-h-[400px] object-contain"
+                />
               </div>
             </div>
           )}

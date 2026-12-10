@@ -7,31 +7,11 @@ const QUESTIONS = [
   { display: "Pression des pneus, Monaco", full: "Quelle est la pression des pneus pour Monaco ?" },
 ];
 
-const VEHICLES = ["Toutes les voitures", "Mistral M26", "Sirocco S25", "Libeccio L24"];
-
-const CATEGORIES = [
-  { value: "Toutes", label: "Toutes les catégories" },
-  { value: "spec", label: "Spécifications" },
-  { value: "workshop_procedure", label: "Procédure atelier" },
-  { value: "pit_procedure", label: "Procédure stand" },
-  { value: "setup", label: "Réglages" },
-  { value: "safety", label: "Sécurité" },
-  { value: "telemetry", label: "Télémétrie" },
-  { value: "session_report", label: "Rapport de session" },
-  { value: "regulation", label: "Réglementation" },
-  { value: "supplier", label: "Fournisseur" },
-  { value: "note", label: "Note" },
-];
-
 interface HomeProps {
   onSubmit: (question: string) => void;
-  selectedVehicle: string;
-  selectedCategory: string;
-  onVehicleChange: (vehicle: string) => void;
-  onCategoryChange: (category: string) => void;
 }
 
-export function Home({ onSubmit, selectedVehicle, selectedCategory, onVehicleChange, onCategoryChange }: HomeProps) {
+export function Home({ onSubmit }: HomeProps) {
   const [inputValue, setInputValue] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -53,40 +33,6 @@ export function Home({ onSubmit, selectedVehicle, selectedCategory, onVehicleCha
         <h1 className="font-['Barlow_Condensed'] font-bold italic uppercase text-[22px] text-[#F4F4F2]">
           ECR PIT ASSISTANT
         </h1>
-        <div className="flex gap-8">
-          <select
-            value={selectedVehicle}
-            onChange={(e) => onVehicleChange(e.target.value)}
-            className="bg-transparent border-none text-[16px] text-[#A7AFBA] focus:outline-none cursor-pointer appearance-none pr-5 h-[40px]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23A7AFBA' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'right center',
-            }}
-          >
-            {VEHICLES.map((vehicle) => (
-              <option key={vehicle} value={vehicle === "Toutes les voitures" ? "Toutes" : vehicle} style={{ backgroundColor: "#15191F" }}>
-                {vehicle}
-              </option>
-            ))}
-          </select>
-          <select
-            value={selectedCategory}
-            onChange={(e) => onCategoryChange(e.target.value)}
-            className="bg-transparent border-none text-[16px] text-[#A7AFBA] focus:outline-none cursor-pointer appearance-none pr-5 h-[40px]"
-            style={{
-              backgroundImage: `url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23A7AFBA' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`,
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'right center',
-            }}
-          >
-            {CATEGORIES.map((category) => (
-              <option key={category.value} value={category.value} style={{ backgroundColor: "#15191F" }}>
-                {category.label}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {/* MILIEU */}
@@ -122,13 +68,10 @@ export function Home({ onSubmit, selectedVehicle, selectedCategory, onVehicleCha
               <button
                 key={index}
                 onClick={() => handleQuestionClick(question.full)}
-                className="group flex items-center justify-between h-[60px] text-left border-t border-[#23282F] last:border-b hover:text-[#F4F4F2] transition-colors"
+                className="text-left px-4 py-3 mb-2 bg-[#15191F] border border-[#2A3038] rounded hover:border-[#FF7A00] hover:bg-[#1A1F26] transition-colors group"
               >
-                <span className="text-[17px] text-[#D5D9DE] group-hover:text-[#F4F4F2] transition-colors">
+                <span className="text-[#A7AFBA] group-hover:text-[#F4F4F2] transition-colors">
                   {question.display}
-                </span>
-                <span className="text-[#FF7A00] group-hover:translate-x-1 transition-transform">
-                  →
                 </span>
               </button>
             ))}
@@ -136,23 +79,25 @@ export function Home({ onSubmit, selectedVehicle, selectedCategory, onVehicleCha
         </div>
       </div>
 
-      {/* BAS : Barre de saisie */}
-      <form onSubmit={handleSubmit} className="flex-shrink-0 flex items-center h-[64px] bg-[#15191F] rounded-[6px] px-5 gap-3">
-        <input
-          type="text"
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          placeholder="Posez votre question…"
-          className="flex-1 bg-transparent border-none text-[18px] text-[#F4F4F2] placeholder-[#A7AFBA] focus:outline-none focus:ring-1 focus:ring-[#FF7A00] rounded"
-        />
-        <button
-          type="submit"
-          aria-label="Envoyer"
-          className="flex-shrink-0 w-[48px] h-[48px] bg-[#FF7A00] rounded-[4px] flex items-center justify-center hover:bg-[#FF8C1A] transition-colors"
-        >
-          <ArrowUp className="text-black" size={20} strokeWidth={2.5} />
-        </button>
-      </form>
+      {/* BAS : Input */}
+      <div className="flex-shrink-0 mt-8">
+        <form onSubmit={handleSubmit} className="relative">
+          <input
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder="Posez votre question..."
+            className="w-full px-6 py-4 pr-14 bg-[#15191F] border border-[#2A3038] rounded-lg text-[#F4F4F2] placeholder-[#59626E] focus:outline-none focus:border-[#FF7A00] transition-colors"
+          />
+          <button
+            type="submit"
+            disabled={!inputValue.trim()}
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-[#FF7A00] text-black rounded hover:bg-[#FF8C1A] disabled:bg-[#2A3038] disabled:text-[#59626E] disabled:cursor-not-allowed transition-colors"
+          >
+            <ArrowUp size={20} />
+          </button>
+        </form>
+      </div>
     </div>
   );
 }

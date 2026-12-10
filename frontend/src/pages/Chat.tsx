@@ -3,19 +3,25 @@ import { chat, newId } from "../api";
 import type { Message } from "../types";
 import { AnswerPanel } from "../components/AnswerPanel";
 import { StartLights } from "../components/StartLights";
-import { Send, RotateCcw } from "lucide-react";
+import { Send, RotateCcw, Plus } from "lucide-react";
 
 interface ChatProps {
   initialQuestion: string;
-  vehicle: string;
-  category: string;
 }
 
-export function Chat({ initialQuestion, vehicle, category }: ChatProps) {
+const THREAD_STORAGE_KEY = "ecr_thread_id";
+
+export function Chat({ initialQuestion }: ChatProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [threadId] = useState(() => newId());
+  const [threadId, setThreadId] = useState(() => {
+    const stored = localStorage.getItem(THREAD_STORAGE_KEY);
+    if (stored) return stored;
+    const id = newId();
+    localStorage.setItem(THREAD_STORAGE_KEY, id);
+    return id;
+  });
   const bottomRef = useRef<HTMLDivElement>(null);
   const lastQuestion = useRef("");
 
@@ -34,7 +40,7 @@ export function Chat({ initialQuestion, vehicle, category }: ChatProps) {
     setLoading(true);
 
     try {
-      const response = await chat(question, threadId, vehicle, category);
+      const response = await chat(question, threadId);
       const assistantMessage: Message = {
         id: newId(),
         role: "assistant",
@@ -86,10 +92,36 @@ export function Chat({ initialQuestion, vehicle, category }: ChatProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleNewConversation = () => {
+    const id = newId();
+    localStorage.setItem(THREAD_STORAGE_KEY, id);
+    setThreadId(id);
+    setMessages([]);
+    setInput("");
+  };
+
   return (
     <div className="flex flex-col h-screen bg-[#0B0D10]">
       {/* Bande à damier */}
       <div className="h-2 bg-[repeating-linear-gradient(90deg,#F4F4F2_0px,#F4F4F2_10px,#0B0D10_10px,#0B0D10_20px)] flex-shrink-0" />
+
+      {/* Header with new conversation button */}
+      <div className="flex justify-between items-center px-4 py-2 border-b border-[#2A3038] bg-[#15191F]">
+        <h2 className="font-['Barlow_Condensed'] font-bold italic uppercase text-[16px] text-[#F4F4F2]">
+          ECR PIT ASSISTANT
+        </h2>
+        <button
+          onClick={handleNewConversation}
+          className="flex items-center gap-2 px-4 py-2 bg-[#FF7A00] text-black font-bold uppercase tracking-wide text-sm rounded hover:bg-[#FF8C1A] transition-colors"
+          style={{
+            clipPath:
+              "polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px))",
+          }}
+        >
+          <Plus size={16} />
+          Nouvelle conversation
+        </button>
+      </div>
 
       {/* Zone des messages */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
