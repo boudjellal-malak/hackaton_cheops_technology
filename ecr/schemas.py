@@ -69,8 +69,6 @@ class Citation(BaseModel):
 class ChatRequest(BaseModel):
     message: str
     thread_id: str
-    vehicle: str | None = None
-    category: str | None = None
 
 class ChatResponse(BaseModel):
     answer: str
