@@ -20,7 +20,7 @@ function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0B0D10]">
+    <div className="flex h-[100dvh] overflow-hidden bg-[#0B0D10]">
       <Sidebar
         selectedVehicle={selectedVehicle}
         selectedCategory={selectedCategory}
@@ -29,7 +29,7 @@ function App() {
         onNewConversation={handleNewConversation}
       />
       
-      <main className="flex-1 lg:ml-0">
+      <main className="flex-1 lg:ml-0 overflow-hidden">
         {currentPage === "home" && <Home onSubmit={handleSubmit} />}
         {currentPage === "chat" && (
           <Chat

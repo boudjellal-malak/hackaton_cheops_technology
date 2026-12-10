@@ -1,31 +1,14 @@
-import { useEffect, useRef } from "react";
-
 export function Circuit() {
-  const pathRef = useRef<SVGPathElement>(null);
-  const carRef = useRef<SVGGElement>(null);
-
-  useEffect(() => {
-    const path = pathRef.current;
-    if (!path) return;
-
-    const pathLength = path.getTotalLength();
-
-    // Animation du tracé
-    path.style.strokeDasharray = `${pathLength}`;
-    path.style.strokeDashoffset = `${pathLength}`;
-    path.style.animation = "drawPath 2s ease-out forwards";
-  }, []);
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full h-full flex items-center justify-center">
       <svg
         viewBox="0 0 700 350"
-        className="w-full h-auto"
-        style={{ maxHeight: "400px" }}
+        className="w-full h-full max-h-full"
+        preserveAspectRatio="xMidYMid meet"
       >
         {/* Tracé du circuit */}
         <path
-          ref={pathRef}
           d="M90 300 L560 300 C640 300 680 260 650 215 C625 178 560 195 535 160 C510 125 560 90 520 60 C480 32 420 60 400 105 C382 145 330 150 290 120 C240 84 170 70 115 110 C60 150 30 190 35 240 C38 280 60 300 90 300 Z"
           fill="none"
           stroke="#2A3038"
@@ -47,7 +30,7 @@ export function Circuit() {
         </g>
 
         {/* Point orange animé */}
-        <g ref={carRef}>
+        <g>
           <circle r="6" fill="#FF7A00">
             <animateMotion
               dur="4s"

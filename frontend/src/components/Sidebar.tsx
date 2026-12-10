@@ -60,7 +60,7 @@ export function Sidebar({
           w-64 bg-[#15191F] border-r border-[#2A3038]
           transform transition-transform duration-200
           ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
-          flex flex-col
+          flex flex-col h-[100dvh] overflow-hidden
         `}
       >
         {/* En-tête */}
@@ -107,28 +107,21 @@ export function Sidebar({
         </div>
 
         {/* Catégories */}
-        <div className="p-4 border-t border-[#2A3038] flex-1 overflow-y-auto">
+        <div className="p-4 border-t border-[#2A3038]">
           <h3 className="text-sm text-[#A7AFBA] uppercase tracking-wide mb-3">
             Catégorie
           </h3>
-          <div className="space-y-2">
+          <select
+            value={selectedCategory}
+            onChange={(e) => onCategoryChange(e.target.value)}
+            className="w-full px-4 py-3 bg-[#0B0D10] border border-[#2A3038] rounded text-[#F4F4F2] focus:outline-none focus:border-[#FF7A00] transition-colors min-h-[48px] text-sm"
+          >
             {CATEGORIES.map((category) => (
-              <button
-                key={category.value}
-                onClick={() => onCategoryChange(category.value)}
-                className={`
-                  w-full px-4 py-2 text-left rounded transition-colors min-h-[48px] text-sm
-                  ${
-                    selectedCategory === category.value
-                      ? "bg-[#FF7A00] text-black font-bold"
-                      : "bg-[#0B0D10] text-[#F4F4F2] hover:bg-[#2A3038]"
-                  }
-                `}
-              >
+              <option key={category.value} value={category.value}>
                 {category.label}
-              </button>
+              </option>
             ))}
-          </div>
+          </select>
         </div>
 
         {/* Pied de page */}

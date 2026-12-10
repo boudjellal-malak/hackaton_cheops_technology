@@ -1,12 +1,15 @@
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Play } from "lucide-react";
 import type { ChatResponse } from "../types";
 import { ConfidenceFlag } from "./ConfidenceFlag";
 import { CitationButton } from "./CitationButton";
 import { SourceModal } from "./SourceModal";
 import { SafetyCarBanner } from "./SafetyCarBanner";
 import { AbstainedPanel } from "./AbstainedPanel";
+import { GuidedProcedure } from "./GuidedProcedure";
+import { extractSteps } from "../utils/procedure";
 
 function RadioWaves() {
   return (
@@ -34,6 +37,7 @@ interface AnswerPanelProps {
 
 export function AnswerPanel({ response }: AnswerPanelProps) {
   const [selectedCitation, setSelectedCitation] = useState<string | null>(null);
+  const [showProcedure, setShowProcedure] = useState(false);
 
   // Remplacer [S:id] par des numéros et extraire les citations utilisées
   const citationMap = new Map(response.citations.map((c) => [c.id, c]));
@@ -50,6 +54,10 @@ export function AnswerPanel({ response }: AnswerPanelProps) {
   const selectedCitationData = selectedCitation
     ? citationMap.get(selectedCitation)
     : null;
+
+  // Extraire les étapes pour la procédure guidée
+  const steps = extractSteps(response.answer);
+  const hasProcedure = steps.length >= 3;
 
   return (
     <div className="bg-[#15191F] border border-[#2A3038] rounded-lg overflow-hidden">
@@ -140,11 +148,37 @@ export function AnswerPanel({ response }: AnswerPanelProps) {
         </div>
       )}
 
+      {/* Bouton lancer la procédure */}
+      {hasProcedure && !response.abstained && (
+        <div className="px-5 pb-5">
+          <button
+            onClick={() => setShowProcedure(true)}
+            className="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#FF7A00] text-black font-bold uppercase tracking-wide rounded hover:bg-[#FF8C1A] transition-colors min-h-[48px]"
+            style={{
+              clipPath:
+                "polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px))",
+            }}
+          >
+            <Play size={20} />
+            Lancer la procédure
+          </button>
+        </div>
+      )}
+
       {/* Modal de fiche source */}
       {selectedCitationData && (
         <SourceModal
           citation={selectedCitationData}
           onClose={() => setSelectedCitation(null)}
+        />
+      )}
+
+      {/* Procédure guidée */}
+      {showProcedure && (
+        <GuidedProcedure
+          steps={steps}
+          onComplete={() => setShowProcedure(false)}
+          onClose={() => setShowProcedure(false)}
         />
       )}
     </div>
