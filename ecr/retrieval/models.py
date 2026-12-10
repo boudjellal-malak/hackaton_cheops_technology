@@ -2,9 +2,13 @@
 
 from functools import lru_cache
 
+import torch
 from sentence_transformers import SentenceTransformer, CrossEncoder
 
 from ecr.config import get_settings
+
+# Set torch threads once at module level (2 CPU cores on this VM)
+torch.set_num_threads(2)
 
 
 @lru_cache
