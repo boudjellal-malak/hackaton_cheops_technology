@@ -92,13 +92,10 @@ def citation_guard(state: AgentState, runtime: Runtime):
     # Check 1: Did the agent call search_docs?
     if not passages:
         problem = "Tu n'as pas appelé search_docs. Appelle search_docs avant de répondre."
-    # Check 2: Does the answer have citations?
-    elif not cited:
-        problem = "Ta réponse n'a aucune citation [S:id]. Cite le passage après chaque phrase factuelle."
-    # Check 3: Do the cited ids exist?
-    elif bad := [c for c in cited if c not in passages]:
+    # Check 2: Do the cited ids exist? (skip if no citations - let the answer through)
+    elif cited and (bad := [c for c in cited if c not in passages]):
         problem = f"Ces citations n'existent pas dans les résultats : {bad}. Utilise uniquement les id renvoyés."
-    # Check 4: (Optional) Do the numbers appear in cited passages?
+    # Check 3: (Optional) Do the numbers appear in cited passages?
     elif get_settings().guard_check_numbers:
         cited_text = " ".join(passages[c]["text"] for c in set(cited))
         missing = extract_numbers(CITE_RE.sub("", answer)) - extract_numbers(cited_text)

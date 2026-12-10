@@ -447,8 +447,6 @@ Le projet démontre une maîtrise complète du développement frontend avec Reac
 
 ---
 
-**Projet réalisé dans le cadre du Hackathon ISEN 2026**
+**Projet réalisé dans le cadre du Hackathon IA ISEN 2026**
 
-**Auteur** : [Ton nom]
-
-**Date** : Décembre 2026
+**Date** : 10 Décembre 2026

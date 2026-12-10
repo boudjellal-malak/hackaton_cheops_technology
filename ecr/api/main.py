@@ -139,7 +139,9 @@ async def chat(req: ChatRequest):
             ))
         
         # Determine abstention and confidence
-        abstained = answer.lower().startswith("je ne sais pas") or not citations
+        # Only mark as abstained if the answer explicitly says "je ne sais pas"
+        # Greetings and clarifying questions without citations are not abstentions
+        abstained = answer.lower().startswith("je ne sais pas")
         
         if abstained:
             confidence = "low"

@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     row_keys: bool = False             # optional table-row search keys (enable only if eval says so)
     index_section_keys: bool = False   # optional section-level search keys
     guard_max_retries: int = 2
-    guard_check_numbers: bool = True   # check that numbers in answer appear in cited passages
+    guard_check_numbers: bool = False  # check that numbers in answer appear in cited passages
     admin_token: str = "change-me"
     postgres_dsn: str | None = None    # existing VM Postgres; None -> InMemorySaver
 
