@@ -1,0 +1,16 @@
+{
+  "command": "dev",
+  "root": "/home/coder/ecr-rag/frontend",
+  "configFile": null,
+  "mode": "development",
+  "pid": 440874,
+  "startTime": "linux:1796886461:2799157",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": [
+      "http://10.200.0.35:5173/"
+    ]
+  }
+}

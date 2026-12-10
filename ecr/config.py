@@ -16,7 +16,9 @@ class Settings(BaseSettings):
     bm25_k: int = 50
     dense_k: int = 50
     rrf_k: int = 60
-    rerank_candidates: int = 40
+    rerank_enabled: bool = False       # CPU-only VM: off until eval shows it helps
+    rerank_candidates: int = 10
+    rerank_max_length: int = 512       # tokens per (query, passage) pair
     final_k: int = 6
     gate_threshold: float = 0.15
     parent_max_chars: int = 6000
