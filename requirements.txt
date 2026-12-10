@@ -1,0 +1,29 @@
+langgraph==1.3.1
+langchain==1.5.3
+langchain-core==1.9.3
+langchain-openai==1.8.8
+langchain-mcp-adapters==0.3.2
+langchain-text-splitters==1.2.0
+mcp==1.30.0              # must stay <2 for langchain-mcp-adapters 0.3.x
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0
+openai==3.66.0           # only for transcribe_images.py
+docling==2.157.0
+pymupdf4llm==2.2
+markdownify==1.2.4
+beautifulsoup4==4.15.0
+lxml==6.2.1
+rank-bm25==0.2.2
+numpy==2.5.5
+sentence-transformers==6.3.0
+torch==2.15.0            # CPU wheel in Docker unless the VM has a free GPU
+unidecode==1.4.0
+pyyaml==6.0.4
+python-multipart==0.0.34
+pytest==9.2.0
+langgraph-checkpoint-postgres==3.2.1   # optional memory in the VM's existing Postgres
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4

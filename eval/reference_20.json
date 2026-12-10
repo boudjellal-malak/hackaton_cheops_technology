@@ -1,0 +1,163 @@
+[
+  {
+    "id": "Q01",
+    "question": "Quelle est la puissance maximale du moteur de la Mistral M26 ?",
+    "reponse": "410 kW (557 ch) à 6 900 tr/min.",
+    "sources": [
+      "moteur_V8T_specifications.md"
+    ]
+  },
+  {
+    "id": "Q02",
+    "question": "Quelle quantité d'huile faut-il dans le moteur V8T de la Mistral ?",
+    "reponse": "11,5 L, filtre compris (le manuel rév. 1 indiquait 12,0 L, corrigé par le TSB-014).",
+    "sources": [
+      "TSB-014_huile_V8T.md",
+      "procedure_vidange_huile_moteur_M26.md"
+    ]
+  },
+  {
+    "id": "Q03",
+    "question": "Quel est le couple de serrage des écrous de roue de la Mistral ?",
+    "reponse": "140 N·m (5 goujons, écrous M14×1,5).",
+    "sources": [
+      "changement_roues_procedure.html"
+    ]
+  },
+  {
+    "id": "Q04",
+    "question": "Quelle pression à chaud viser sur les pneus avant de la Sirocco en composé M ?",
+    "reponse": "1,70 bar (1,65 bar à l'arrière).",
+    "sources": [
+      "pneus_pressions_Sirocco.html"
+    ]
+  },
+  {
+    "id": "Q05",
+    "question": "Quel liquide de frein et quelle périodicité de purge pour la Mistral ?",
+    "reponse": "DOT 5.1 ; purge toutes les 4 heures de roulage et avant chaque meeting (rév. C), vis de purge à 8 N·m.",
+    "sources": [
+      "purge_freins_Mistral_revC.pdf"
+    ]
+  },
+  {
+    "id": "Q06",
+    "question": "Que signifie le code défaut E214 sur la Mistral ?",
+    "reponse": "Wastegate gauche : position hors plage (recalibrer les wastegates).",
+    "sources": [
+      "codes_defaut_ECU_M5_Mistral.pdf"
+    ]
+  },
+  {
+    "id": "Q07",
+    "question": "Quelle est la température d'alerte de l'huile moteur de la Libeccio ?",
+    "reponse": "125 °C (arrêt immédiat à 135 °C).",
+    "sources": [
+      "seuils_alarme_telemetrie.md"
+    ]
+  },
+  {
+    "id": "Q08",
+    "question": "Quel cran d'aile arrière pour la Mistral au Mont-Faron ?",
+    "reponse": "Cran 2 (7,0°).",
+    "sources": [
+      "aero_par_circuit_table.md"
+    ]
+  },
+  {
+    "id": "Q09",
+    "question": "Quelle est la répartition de freinage par défaut de la Sirocco ?",
+    "reponse": "54 % à l'avant.",
+    "sources": [
+      "freins_Sirocco_carbone.pdf"
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "Quel est le débit maximal de ravitaillement ?",
+    "reponse": "12 L/s.",
+    "sources": [
+      "securite_ravitaillement_procedure.md"
+    ]
+  },
+  {
+    "id": "Q11",
+    "question": "Quelle est la version de firmware de référence et combien de temps dure la mise à jour ?",
+    "reponse": "ECR-FW 4.7.2 ; 12 minutes (ne pas couper l'alimentation).",
+    "sources": [
+      "mise_a_jour_firmware_procedure.md"
+    ]
+  },
+  {
+    "id": "Q12",
+    "question": "Quel est le temps d'arrêt statique minimal en endurance ?",
+    "reponse": "32 secondes.",
+    "sources": [
+      "reglement_technique_extraits_2026.pdf"
+    ]
+  },
+  {
+    "id": "Q13",
+    "question": "Quelle est la consommation moyenne de la Mistral au Mont-Faron ?",
+    "reponse": "5,6 L par tour.",
+    "sources": [
+      "consommation_par_circuit.md"
+    ]
+  },
+  {
+    "id": "Q14",
+    "question": "Quel écart de température intérieur/extérieur de bande de roulement est acceptable, et que faire à 16 °C d'écart ?",
+    "reponse": "8 °C maximum ; à 16 °C le carrossage est trop important : le réduire de 0,2°.",
+    "sources": [
+      "pneu_temp_profile.png"
+    ]
+  },
+  {
+    "id": "Q15",
+    "question": "Quels extincteurs doit-on avoir au stand ?",
+    "reponse": "2 extincteurs à poudre ABC de 6 kg et 1 extincteur CO2 de 2 kg.",
+    "sources": [
+      "extincteurs_stand_consignes.md"
+    ]
+  },
+  {
+    "id": "Q16",
+    "question": "Quelle est la masse minimale de la Libeccio ?",
+    "reponse": "720 kg, pilote inclus.",
+    "sources": [
+      "reglement_technique_extraits_2026.pdf"
+    ]
+  },
+  {
+    "id": "Q17",
+    "question": "Quelle est l'épaisseur minimale des disques de frein de la Mistral ?",
+    "reponse": "32,0 mm à l'avant, 30,0 mm à l'arrière.",
+    "sources": [
+      "freins_Mistral_spec.md"
+    ]
+  },
+  {
+    "id": "Q18",
+    "question": "La pression d'huile de la Mistral est de 2,6 bar à 6 000 tr/min : que faire ?",
+    "reponse": "Sous le minimum de 3,0 bar : arrêt immédiat.",
+    "sources": [
+      "interpretation_telemetrie_exemples.md"
+    ]
+  },
+  {
+    "id": "Q19",
+    "question": "Combien de temps maximum un pneu peut-il rester en couvertures chauffantes ?",
+    "reponse": "4 heures ; au-delà il est déclassé pour la course.",
+    "sources": [
+      "couvertures_chauffantes.md"
+    ]
+  },
+  {
+    "id": "Q20",
+    "question": "À quel moment passer en pneus pluie ?",
+    "reponse": "Piste mouillée sur plus de 50 % du tracé ou flaques sur la trajectoire.",
+    "sources": [
+      "pneus_pluie_procedure.md"
+    ]
+  }
+]
