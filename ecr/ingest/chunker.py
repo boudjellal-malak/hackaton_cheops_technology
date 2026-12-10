@@ -12,7 +12,7 @@ import re
 from langchain_text_splitters import MarkdownHeaderTextSplitter, RecursiveCharacterTextSplitter
 
 from ecr.config import get_settings
-from ecr.ingest.metadata import VEHICLES
+from ecr.text_utils import VEHICLES
 from ecr.schemas import Chunk, DocMeta, Parent
 
 
